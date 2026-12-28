@@ -28,6 +28,9 @@ jobs:
           mkdir site
           sed 's#</title>#</title><link rel="apple-touch-icon" href="apple-touch-icon.png">#' App/fiddler.html > site/index.html
           cp viewer/apple-touch-icon.png site/
+          # The address used while Pages published the branch as it is; keep it working.
+          mkdir site/App
+          echo '<!doctype html><title>Fiddler</title><meta http-equiv="refresh" content="1; url=../"><script>location.replace("../" + location.search + location.hash)</script>' > site/App/fiddler.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
