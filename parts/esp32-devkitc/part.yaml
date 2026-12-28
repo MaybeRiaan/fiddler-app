@@ -1,0 +1,18 @@
+id: esp32-devkitc
+name: ESP32-DevKitC V4 (38-pin)
+category: board
+ref_prefix: U
+description: Espressif ESP32-DevKitC V4, classic ESP32, 38 pins
+verified: false          # header order still to be checked against the Espressif user guide
+header_spacing: 10       # 0.1" steps between the two pin rows (unverified)
+headers:
+  J2: [3V3, EN, GPIO36, GPIO39, GPIO34, GPIO35, GPIO32, GPIO33, GPIO25, GPIO26,
+       GPIO27, GPIO14, GPIO12, GND, GPIO13, GPIO9, GPIO10, GPIO11, 5V]
+  J3: [GND, GPIO23, GPIO22, GPIO1, GPIO3, GPIO21, GND, GPIO19, GPIO18, GPIO5,
+       GPIO17, GPIO16, GPIO4, GPIO0, GPIO2, GPIO15, GPIO8, GPIO7, GPIO6]
+aliases: { TX: GPIO1, RX: GPIO3, VP: GPIO36, VN: GPIO39, SENSOR_VP: GPIO36, SENSOR_VN: GPIO39 }
+power: { 3V3: out-3v3, 5V: in-out-5v, GND: gnd }
+gpio:
+  strapping: [0, 2, 5, 12, 15]
+  flash: [6, 7, 8, 9, 10, 11]
+  input_only: [34, 35, 36, 39]

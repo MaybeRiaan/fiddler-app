@@ -1,0 +1,10 @@
+id: bs170
+name: BS170 N-channel MOSFET
+category: semiconductor
+ref_prefix: Q
+description: TO-92 small-signal MOSFET, 500 mA, gate threshold 0.8-3V. Flat face toward you, legs down - D, G, S. Put 100R-220R in the gate and 100k gate to source
+reference: inventory/photos/20261014_203541.jpg
+pins: [D, G, S]
+legs: [D, G, S]
+footprint: [[0, 0], [1, 0], [2, 0]]
+driven: [G]

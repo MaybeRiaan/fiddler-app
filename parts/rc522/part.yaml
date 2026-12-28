@@ -1,0 +1,13 @@
+id: rc522
+name: RC522 RFID reader (13.56 MHz)
+category: sensor
+ref_prefix: U
+description: MFRC522 MIFARE/NTAG reader on SPI; 3.3V only, its pins are not 5V tolerant. Reads the NTAG215 tags in the inventory
+reference: inventory/photos/20261014_200928.jpg
+pins: [SDA, SCK, MOSI, MISO, IRQ, GND, RST, 3V3]
+optional_pins: [IRQ]
+legs: [SDA, SCK, MOSI, MISO, IRQ, GND, RST, 3V3]   # pin 1 (SDA, square pad) at the crystal end
+footprint: [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0]]
+aliases: { SS: SDA, CS: SDA, NSS: SDA, VCC: 3V3, "3.3V": 3V3 }
+supply: 3.3V
+driven: [SDA, SCK, MOSI, RST]

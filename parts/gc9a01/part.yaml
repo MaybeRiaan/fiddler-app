@@ -1,0 +1,13 @@
+id: gc9a01
+name: GC9A01 1.28in round TFT (240x240)
+category: display
+ref_prefix: U
+description: Round SPI colour display. The silkscreen says CS and RST may be left unconnected (CS has an on-board pull-down)
+reference: inventory/photos/20261014_200509.jpg
+pins: [VCC, GND, SCL, SDA, DC, CS, RST]
+optional_pins: [CS, RST]
+legs: [VCC, GND, SCL, SDA, DC, CS, RST]
+footprint: [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0]]
+aliases: { SCK: SCL, MOSI: SDA, DIN: SDA, RES: RST }
+supply: 3.3V-5V
+driven: [SCL, SDA, DC, CS, RST]

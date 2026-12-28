@@ -1,0 +1,11 @@
+id: dht22
+name: DHT22 temperature and humidity sensor
+category: sensor
+ref_prefix: U
+description: Bare 4-pin DHT22 (AM2302); DATA needs a 10k pull-up to VCC
+pins: [VCC, DATA, NC, GND]
+optional_pins: [NC]
+legs: [VCC, DATA, NC, GND]
+footprint: [[0, 0], [1, 0], [2, 0], [3, 0]]
+supply: 3.3V-5V
+driven: [DATA]        # pins the board must drive (output or open-drain), not just read

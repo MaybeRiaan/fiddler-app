@@ -1,0 +1,13 @@
+id: relay-module
+name: Relay module
+category: module
+ref_prefix: K
+description: 1-channel relay board; the load side (COM, NO, NC) is a screw terminal
+pins: [VCC, GND, IN, COM, NO, NC]
+optional_pins: [COM, NO, NC]
+legs: [VCC, GND, IN]
+footprint: [[0, 0], [1, 0], [2, 0]]
+props:
+  trigger: { type: enum, values: [high, low], required: true }
+  voltage: { type: enum, values: [3.3V, 5V] }
+driven: [IN]        # pins the board must drive (output or open-drain), not just read

@@ -1,0 +1,11 @@
+id: panel-pushbutton
+name: Panel push button (12 mm, momentary)
+category: input
+ref_prefix: SW
+description: Metal 12 mm momentary button with solder tabs; wire it to the board
+reference: inventory/photos/20261014_201518.jpg
+pins: ["1", "2"]
+legs: ["1", "2"]
+footprint: [[0, 0], [2, 0]]
+props:
+  color: { type: enum, values: [red, black, green, blue, yellow, white] }

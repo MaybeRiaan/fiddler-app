@@ -1,0 +1,13 @@
+id: potentiometer
+name: Potentiometer
+category: input
+ref_prefix: RV
+description: Rotary potentiometer; W is the wiper
+pins: ["1", W, "3"]
+optional_pins: ["1", "3"]   # one end may be left open when used as a variable resistor
+legs: ["1", W, "3"]
+props:
+  value: { type: resistance, required: true }
+  taper: { type: enum, values: [A, B, C] }      # A log, B linear, C reverse log
+  size: { type: enum, values: [9mm, 16mm, 24mm] }
+footprint: [[0, 0], [1, 0], [2, 0]]

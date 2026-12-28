@@ -1,0 +1,10 @@
+id: tp4056
+name: TP4056 Li-ion charger (USB-C, protected)
+category: power
+ref_prefix: U
+description: 1A single-cell charger with DW01 protection. Cell on B+/B-, load on OUT+/OUT-; charges from the USB-C port or the IN pads
+reference: inventory/photos/20261014_202239.jpg
+pins: [OUT-, B-, B+, OUT+, IN+, IN-]
+optional_pins: [IN+, IN-]
+legs: [OUT-, B-, B+, OUT+]
+footprint: [[0, 0], [1, 0], [2, 0], [3, 0]]

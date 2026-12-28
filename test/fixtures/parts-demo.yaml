@@ -1,0 +1,119 @@
+# yaml-language-server: $schema=../../schema/build.schema.json
+# A showcase of every starter-kit part on one breadboard, for checking the viewer.
+# Not a build to copy: the HC-SR04 ECHO line needs a 5 V -> 3.3 V divider first.
+spec: 1
+project: parts-demo
+description: Every starter-kit part on a DOIT board, one breadboard.
+board: { ref: U1, part: esp32-doit-devkit-v1 }
+
+parts:
+  - { ref: R1, part: resistor, value: 330R, accept: 220R-470R }
+  - { ref: D1, part: led, color: red }
+  - { ref: R2, part: resistor, value: 220R }
+  - { ref: D2, part: led-rgb, common: cathode }
+  - { ref: RV1, part: potentiometer, value: 10k }
+  - { ref: SW2, part: pushbutton }
+  - { ref: SW1, part: slide-switch }
+  - { ref: BZ1, part: buzzer, type: passive }
+  - { ref: R5, part: ldr }
+  - { ref: R6, part: resistor, value: 10k }
+  - { ref: U2, part: dht22 }
+  - { ref: R7, part: resistor, value: 10k }      # DHT22 data pull-up
+  - { ref: U3, part: hc-sr04 }
+  - { ref: U4, part: ssd1306, i2c: "0x3C" }
+  - { ref: D3, part: ws2812, leds: 8 }
+  - { ref: M1, part: sg90 }
+  - { ref: K1, part: relay-module, trigger: low }
+  - { ref: C1, part: capacitor-ceramic, value: 100nF }
+  - { ref: C2, part: capacitor-electrolytic, value: 10uF, rating: 16V }
+
+nets:
+  - { name: 3V3, pins: [U1.3V3, RV1.1, R5.1, U2.VCC, R7.2, U4.VCC, C1.1] }
+  - { name: 5V,  pins: [U1.VIN, U3.VCC, D3.5V, M1.VCC, K1.VCC, C2.+] }
+  - { name: GND, pins: [U1.GND, D1.K, D2.COM, RV1.3, SW2.2, SW1.A, BZ1.-, R6.2, U2.GND, U3.GND, U4.GND, D3.GND, M1.GND, K1.GND, C1.2, C2.-] }
+  - { name: LED,    pins: [U1.GPIO25, R1.1] }
+  - { name: LED_A,  pins: [R1.2, D1.A] }
+  - { name: RGB_R,  pins: [U1.GPIO26, R2.1] }
+  - { name: RGB_RA, pins: [R2.2, D2.R] }
+  - { name: DIM,    pins: [U1.GPIO35, RV1.W] }
+  - { name: BTN,    pins: [U1.GPIO33, SW2.1], pull: internal-up }
+  - { name: MODE,   pins: [U1.GPIO32, SW1.COM], pull: internal-up }
+  - { name: TONE,   pins: [U1.GPIO13, BZ1.+] }
+  - { name: LIGHT,  pins: [U1.GPIO34, R5.2, R6.1] }
+  - { name: DHT,    pins: [U1.GPIO4, U2.DATA, R7.1] }
+  - { name: TRIG,   pins: [U1.GPIO23, U3.TRIG] }
+  - { name: ECHO,   pins: [U1.GPIO18, U3.ECHO], note: needs a divider before the GPIO }
+  - { name: SCL,    pins: [U1.GPIO22, U4.SCL] }
+  - { name: SDA,    pins: [U1.GPIO21, U4.SDA] }
+  - { name: PIX,    pins: [U1.GPIO16, D3.DIN] }
+  - { name: SERVO,  pins: [U1.GPIO17, M1.SIG] }
+  - { name: RELAY,  pins: [U1.GPIO19, K1.IN] }
+
+layout:
+  breadboard:
+    board: full
+    # DOIT rows are 0.9" apart: left header on row i, right header on row b,
+    # leaving rows a and j free. Rails: top+ 5V, bottom+ 3V3, both - rails GND.
+    place:
+      U1:  { at: i1 }
+      R1:  { at: g18 }
+      D1:  { at: [h22, h23] }
+      R2:  { at: g26 }
+      D2:  { at: h30 }
+      RV1: { at: h36 }
+      SW2: { at: e41 }
+      SW1: { at: h46 }
+      BZ1: { at: h51 }
+      R5:  { at: g57 }
+      R6:  { at: f59 }
+      U2:  { at: e20 }
+      R7:  { at: d21, rotate: 90 }
+      U3:  { at: e28 }
+      U4:  { at: e36 }
+      D3:  { at: e44 }
+      M1:  { at: e50 }
+      K1:  { at: e56 }
+      C1:  { at: [bottom+@25, bottom-@25] }
+      C2:  { at: [top+@25, top-@25] }
+    wires:
+      - { from: j15, to: top+@16, color: orange }    # VIN -> 5V rail
+      - { from: a15, to: bottom+@17, color: red }    # 3V3 -> 3V3 rail
+      - { from: j14, to: bottom-@14, color: black }
+      - { from: a14, to: top-@14, color: black }
+      - { from: j8,  to: j18, color: yellow }        # GPIO25 -> R1
+      - { from: j23, to: bottom-@23, color: black }
+      - { from: j9,  to: j26, color: yellow }        # GPIO26 -> R2
+      - { from: j31, to: bottom-@31, color: black }
+      - { from: j36, to: bottom+@36, color: red }
+      - { from: j5,  to: j37, color: blue }          # GPIO35 -> pot wiper
+      - { from: j38, to: bottom-@38, color: black }
+      - { from: j7,  to: j41, color: green }         # GPIO33 -> button
+      - { from: j43, to: bottom-@43, color: black }
+      - { from: j6,  to: j47, color: green }         # GPIO32 -> slide switch
+      - { from: j46, to: bottom-@46, color: black }
+      - { from: j13, to: j51, color: purple }        # GPIO13 -> buzzer
+      - { from: j54, to: bottom-@54, color: black }
+      - { from: j57, to: bottom+@57, color: red }
+      - { from: j4,  to: j59, color: white }         # GPIO34 -> LDR divider
+      - { from: j63, to: bottom-@63, color: black }
+      - { from: d20, to: bottom+@20, color: red }    # DHT22 VCC
+      - { from: a11, to: c21, color: white }         # GPIO4 -> DHT22 data
+      - { from: j21, to: bottom+@21, color: red }    # pull-up to 3V3
+      - { from: c23, to: top-@23, color: black }
+      - { from: d28, to: top+@28, color: orange }
+      - { from: a1,  to: d29, color: yellow }        # GPIO23 -> TRIG
+      - { from: a7,  to: c30, color: green }         # GPIO18 <- ECHO
+      - { from: d31, to: top-@31, color: black }
+      - { from: d36, to: top-@36, color: black }
+      - { from: d37, to: bottom+@39, color: red }
+      - { from: a2,  to: c38, color: blue }          # GPIO22 -> SCL
+      - { from: a5,  to: c39, color: yellow }        # GPIO21 -> SDA
+      - { from: d44, to: top+@44, color: orange }
+      - { from: a10, to: d45, color: green }         # GPIO16 -> DIN
+      - { from: d46, to: top-@46, color: black }
+      - { from: d50, to: top-@50, color: black }
+      - { from: d51, to: top+@51, color: orange }
+      - { from: a9,  to: d52, color: yellow }        # GPIO17 -> servo
+      - { from: d56, to: top+@56, color: orange }
+      - { from: d57, to: top-@57, color: black }
+      - { from: a6,  to: d58, color: blue }          # GPIO19 -> relay

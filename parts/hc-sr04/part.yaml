@@ -1,0 +1,11 @@
+id: hc-sr04
+name: HC-SR04 ultrasonic distance sensor
+category: sensor
+ref_prefix: U
+description: 5 V sensor; ECHO outputs 5 V, so divide it down before a GPIO
+pins: [VCC, TRIG, ECHO, GND]
+legs: [VCC, TRIG, ECHO, GND]
+footprint: [[0, 0], [1, 0], [2, 0], [3, 0]]
+supply: 5V
+pin_levels: { ECHO: 5V }          # used by the 5 V-into-GPIO rule (E040)
+driven: [TRIG]        # pins the board must drive (output or open-drain), not just read

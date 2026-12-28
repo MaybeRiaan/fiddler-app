@@ -1,0 +1,13 @@
+node_modules/
+.DS_Store
+
+# Credentials stay on your own machine (see CLAUDE.md, "This repo is public").
+secrets.h
+secrets.ini
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx

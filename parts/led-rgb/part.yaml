@@ -1,0 +1,12 @@
+id: led-rgb
+name: RGB LED
+category: output
+ref_prefix: D
+description: 4-leg RGB LED; the longest leg is the common one
+pins: [R, COM, G, B]
+optional_pins: [R, G, B]          # unused colours may stay unconnected
+legs: [R, COM, G, B]
+footprint: [[0, 0], [1, 0], [2, 0], [3, 0]]
+props:
+  common: { type: enum, values: [anode, cathode], required: true }
+driven: [R, G, B]        # pins the board must drive (output or open-drain), not just read

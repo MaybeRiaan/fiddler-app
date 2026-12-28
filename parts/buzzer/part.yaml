@@ -1,0 +1,11 @@
+id: buzzer
+name: Piezo buzzer
+category: output
+ref_prefix: BZ
+description: Active buzzers beep on DC; passive ones need a PWM tone
+pins: ["+", "-"]
+legs: ["+", "-"]
+footprint: [[0, 0], [3, 0]]
+props:
+  type: { type: enum, values: [active, passive], required: true }
+driven: ["+"]        # pins the board must drive (output or open-drain), not just read

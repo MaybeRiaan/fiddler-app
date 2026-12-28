@@ -1,0 +1,10 @@
+id: sg90
+name: SG90 micro servo
+category: output
+ref_prefix: M
+description: 5 V servo with a brown-red-orange lead; power it from 5V, not 3V3
+pins: [GND, VCC, SIG]
+legs: [GND, VCC, SIG]
+footprint: [[0, 0], [1, 0], [2, 0]]
+supply: 5V
+driven: [SIG]        # pins the board must drive (output or open-drain), not just read

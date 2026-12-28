@@ -1,0 +1,10 @@
+id: ir-obstacle
+name: IR obstacle sensor module
+category: sensor
+ref_prefix: U
+description: HW-201 IR LED and receiver with an LM393 comparator; OUT goes low when something is in front. Trimmer sets the range
+reference: inventory/photos/20261014_202119.jpg
+pins: [OUT, GND, VCC]
+legs: [OUT, GND, VCC]
+footprint: [[0, 0], [1, 0], [2, 0]]
+supply: 3.3V-5V

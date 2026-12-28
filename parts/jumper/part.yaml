@@ -1,0 +1,4 @@
+id: jumper
+name: Jumper wire
+category: wire
+description: Breadboard jumper; wires live in layout.breadboard.wires, not in parts

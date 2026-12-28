@@ -1,0 +1,132 @@
+# inventory.yaml — parts on hand, used to design circuits before suggesting purchases.
+#
+# Taken from photos on 2026-10-14; the photos are in inventory/photos/ and each entry
+# names its own under `photo`. The Shelf page in App/fiddler.html edits the qty fields.
+#
+# Bins (logical first pass; refine as the boxes get sorted):
+#   A — Dev boards and adapters
+#   B — Resistors
+#   C — Pots, knobs, encoders and joysticks
+#   D — Switches and buttons
+#   E — LEDs and buzzers
+#   F — Sensors
+#   G — Displays
+#   H — Power: cells, holders, chargers, regulators
+#   I — Relays and actuators
+#   J — Capacitors
+#   K — Diodes, transistors and ICs
+#   L — Breadboards, perfboard and wiring
+#   M — Other (not for the breadboard)
+#
+# Entry fields
+#   part       known id, or a new lowercase-hyphenated id with `new: true`
+#   kit        assortment id instead of part (one line per kit, with `range`)
+#   qty        exact number, "~N" or "some" (exact only for boards, modules, sensors, displays)
+#   bin        see above
+#   photo      file (or list of files) in inventory/photos/
+#   wiring props where relevant: i2c, voltage, common (anode/cathode), type (active/passive),
+#              leds, connector, trigger (high/low)
+#   note       damaged, untested, or "came with a kit, never used"
+# Same part + same key properties = one entry; add the quantities.
+
+# A — Dev boards and adapters
+- { part: esp32-s3-devkitc-1, variant: N16R8, qty: 2, bin: A, photo: [20261014_200818.jpg, 20261014_200827.jpg], note: "clone with two USB-C ports and an RGB LED" }
+- { part: esp32-doit-devkit-v1, qty: 1, bin: A, photo: 20261014_200907.jpg, note: micro-USB }
+- { part: esp32-terminal-adapter-38, new: true, qty: 1, bin: A, photo: 20261014_200351.jpg, note: "DT-Y6593 screw-terminal base; fits the 38-pin DevKitC only, which is not in stock" }
+
+# B — Resistors (1/4 W through-hole)
+- { part: resistor, value: 100R, qty: 9, bin: B, photo: 20261014_202831.jpg }
+- { part: resistor, value: 220R, qty: 9, bin: B, photo: 20261014_202642.jpg, note: metal film }
+- { part: resistor, value: 1k, qty: 9, bin: B, photo: 20261014_202739.jpg, note: metal film }
+- { part: resistor, value: 4k7, qty: 9, bin: B, photo: 20261014_202809.jpg }
+- { part: resistor, value: 5k1, qty: 2, bin: B, photo: 20261014_203046.jpg, note: metal film }
+- { part: resistor, value: 10k, qty: 19, bin: B, photo: [20261014_202733.jpg, 20261014_202752.jpg], note: "10 metal film, 9 carbon" }
+- { part: resistor, value: 22k, qty: 8, bin: B, photo: 20261014_202619.jpg }
+- { part: resistor, value: 100k, qty: 2, bin: B, photo: 20261014_202847.jpg, note: metal film }
+- { part: resistor, value: 470k, qty: 9, bin: B, photo: 20261014_202657.jpg }
+- { part: resistor, value: 1M, qty: 11, bin: B, photo: [20261014_202822.jpg, 20261014_202915.jpg], note: "9 carbon, 2 metal film" }
+- { part: resistor, value: 1M5, qty: "~11", bin: B, photo: 20261014_203029.jpg }
+- { part: resistor, value: 10M, qty: 3, bin: B, photo: 20261014_202958.jpg }
+
+# C — Pots, knobs, encoders and joysticks
+- { part: potentiometer, value: 50k, taper: B, size: 24mm, qty: 1, bin: C, photo: [20261014_201222.jpg, 20261014_201227.jpg, 20261014_201230.jpg], note: "long D shaft, solder lugs" }
+- { part: potentiometer, value: 10k, taper: B, size: 16mm, qty: 1, bin: C, photo: 20261014_201418.jpg, note: "knurled split shaft, PCB pins" }
+- { part: potentiometer, value: 100k, taper: A, size: 24mm, qty: 1, bin: C, photo: 20261014_201444.jpg, note: "solid shaft, solder lugs" }
+- { part: potentiometer, value: 50k, taper: A, size: 16mm, qty: 1, bin: C, photo: 20261014_201507.jpg, note: "solid shaft, solder lugs" }
+- { part: potentiometer, value: 5k, taper: C, size: 16mm, qty: 1, bin: C, photo: 20261014_201359.jpg, note: "Mammoth, solder lugs" }
+- { part: ky-040, qty: 5, bin: C, photo: 20261014_201146.jpg }
+- { part: ky-023, qty: 1, bin: C, photo: 20261014_201554.jpg }
+- { part: knob, new: true, style: "black aluminium, indicator line", qty: 5, bin: C, photo: 20261014_201758.jpg }
+- { part: knob, new: true, style: "silver knurled aluminium", qty: 2, bin: C, photo: 20261014_201804.jpg }
+- { part: knob, new: true, style: "black fluted, silver cap", qty: 2, bin: C, photo: 20261014_201823.jpg }
+
+# D — Switches and buttons
+- { part: toggle-switch, qty: 1, bin: D, photo: 20261014_200206.jpg, note: "E-TEN 1021, 15A 250VAC" }
+- { part: slide-switch, qty: 1, bin: D, photo: 20261014_201721.jpg, note: "panel mount, wire leads" }
+- { part: pushbutton, size: 12mm, qty: 5, bin: D, photo: 20261014_201541.jpg }
+- { part: panel-pushbutton, color: red, qty: 5, bin: D, photo: 20261014_201518.jpg }
+
+# E — LEDs and buzzers
+- { part: led, color: red, size: 5mm, qty: 5, bin: E, photo: 20261014_203309.jpg }
+- { part: led, color: yellow, size: 5mm, qty: 5, bin: E, photo: 20261014_203309.jpg }
+- { part: led, color: green, size: 5mm, qty: 5, bin: E, photo: 20261014_203309.jpg }
+- { part: led-rgb, qty: 10, bin: E, photo: 20261014_203148.jpg, note: "common anode or cathode unknown; test with a meter before use" }
+- { part: buzzer, type: active, voltage: 5V, qty: 2, bin: E, photo: [20261014_202202.jpg, 20261014_202213.jpg], note: TMB12A05 }
+- { part: buzzer, type: passive, connector: "4-pin header", qty: 1, bin: E, photo: 20261014_202109.jpg, note: "PC case speaker" }
+- { part: led-disc-cct, new: true, voltage: 12V, qty: 1, bin: E, photo: 20261014_201659.jpg, note: "warm and cool white SMD disc, 3 wires (red, yellow, black); voltage from memory, untested" }
+
+# F — Sensors
+- { part: rc522, qty: 1, bin: F, photo: 20261014_200928.jpg }
+- { part: hc-sr501, qty: 1, bin: F, photo: 20261014_202049.jpg }
+- { part: ir-obstacle, qty: 1, bin: F, photo: 20261014_202119.jpg }
+- { part: ldr-module, qty: 1, bin: F, photo: 20261014_202130.jpg }
+- { part: dht11, qty: 1, bin: F, photo: 20261014_202139.jpg }
+
+# G — Displays
+- { part: ssd1306-vcc, i2c: "0x3C", voltage: 3.3V, size: 0.96in, qty: 1, bin: G, photo: [20261014_201334.jpg, 20261014_201328.jpg] }
+- { part: gc9a01, qty: 3, bin: G, photo: 20261014_200509.jpg }
+- { part: tft-35-spi, driver: unknown, qty: 1, bin: G, photo: 20261014_200614.jpg, note: "driver chip unknown, likely ST7796S or ILI9488" }
+
+# H — Power
+- { part: tp4056, connector: USB-C, qty: 5, bin: H, photo: 20261014_202239.jpg }
+- { part: lm2596, qty: 2, bin: H, photo: [20261014_201849.jpg, 20261014_201835.jpg, 20261014_201949.jpg] }
+- { part: lipo-cell, capacity: 10000mAh, qty: 1, bin: H, photo: 20261014_200644.jpg, note: "large pouch, red/black leads" }
+- { part: lipo-cell, capacity: 1500mAh, connector: "JST 3-pin with NTC", qty: 1, bin: H, photo: 20261014_200844.jpg, note: "EEMB LP503870, protected" }
+- { part: lipo-cell, capacity: 200mAh, qty: 1, bin: H, photo: 20261014_202426.jpg, note: "CY 602020, bare tabs" }
+- { part: battery-holder-18650, qty: 5, bin: H, photo: 20261014_200250.jpg }
+- { part: battery-snap-9v, qty: 1, bin: H, photo: 20261014_201712.jpg }
+- { part: usb-c-socket, qty: 5, bin: H, photo: 20261014_200318.jpg }
+
+# I — Relays and actuators
+- { part: relay-module-2ch, trigger: low, voltage: 5V, qty: 1, bin: I, photo: 20261014_201920.jpg }
+- { part: sg90, qty: 1, bin: I, photo: 20261014_202310.jpg }
+
+# J — Capacitors
+- { part: capacitor-ceramic, value: 22pF, qty: 2, bin: J, photo: 20261014_203528.jpg }
+- { part: capacitor-ceramic, value: 1nF, qty: 2, bin: J, photo: 20261014_203207.jpg }
+- { part: capacitor-ceramic, value: 4.7nF, qty: 1, bin: J, photo: 20261014_203605.jpg }
+- { part: capacitor-ceramic, value: 10nF, qty: 2, bin: J, photo: 20261014_203602.jpg }
+- { part: capacitor-ceramic, value: 100nF, qty: 3, bin: J, photo: 20261014_203550.jpg }
+- { part: capacitor-electrolytic, value: 4.7uF, voltage: 50V, qty: 2, bin: J, photo: 20261014_203445.jpg }
+- { part: capacitor-electrolytic, value: 10uF, voltage: 50V, qty: 2, bin: J, photo: 20261014_203404.jpg }
+- { part: capacitor-electrolytic, value: 10uF, voltage: 100V, qty: 2, bin: J, photo: 20261014_203521.jpg }
+- { part: capacitor-electrolytic, value: 47uF, voltage: 16V, qty: 1, bin: J, photo: 20261014_203506.jpg }
+
+# K — Diodes, transistors and ICs
+- { part: diode, model: 1N4148, qty: 4, bin: K, photo: 20261014_203123.jpg }
+- { part: bs170, qty: 1, bin: K, photo: 20261014_203541.jpg }
+- { part: ua741, qty: 1, bin: K, photo: 20261014_203620.jpg }
+- { part: dip-socket, new: true, pins: 8, qty: 1, bin: K, photo: 20261014_203628.jpg }
+
+# L — Breadboards, perfboard and wiring
+- { part: breadboard-full, qty: 1, bin: L, photo: 20261014_202407.jpg }
+- { part: perfboard, new: true, size: "276-148, breakaway pair", qty: 2, bin: L, photo: 20261014_200959.jpg }
+- { part: perfboard, new: true, size: "14x20 holes, double-sided", qty: 3, bin: L, photo: 20261014_201008.jpg }
+- { part: terminal-strip, new: true, ways: 3, qty: 2, bin: L, photo: 20261014_201254.jpg, note: "screw connector block, 450V" }
+- { part: jumper, type: [male-male, male-female, female-female], qty: some, bin: L, note: "always in stock; never list as a buy" }
+- { part: alligator-leads, new: true, qty: "~10", bin: L, photo: 20261014_200420.jpg }
+
+# M — Other
+- { part: nfc-tag, new: true, chip: NTAG215, qty: 8, bin: M, photo: 20261014_200409.jpg, note: "keychain tags; the RC522 reads them" }
+- { part: cord-switch, new: true, qty: 1, bin: M, photo: 20261014_201207.jpg, note: "inline mains lamp switch" }
+- { part: wifi-card-intel-7265, new: true, qty: 1, bin: M, photo: 20261014_202243.jpg, note: "M.2 laptop Wi-Fi card, not for ESP32 projects" }

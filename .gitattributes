@@ -1,0 +1,4 @@
+# Keep LF everywhere: tests compare generated text and search fixtures by exact lines.
+* text=auto eol=lf
+*.png binary
+*.jpg binary

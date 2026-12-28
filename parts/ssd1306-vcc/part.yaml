@@ -1,0 +1,15 @@
+id: ssd1306-vcc
+name: SSD1306 OLED display (I2C, VCC first)
+category: display
+ref_prefix: U
+description: The same 128x64 I2C OLED as ssd1306, but with VCC and GND swapped on the header (VCC GND SCL SDA). Wiring the other variant's order reverses its supply
+reference: inventory/photos/20261014_201334.jpg
+pins: [VCC, GND, SCL, SDA]
+legs: [VCC, GND, SCL, SDA]
+footprint: [[0, 0], [1, 0], [2, 0], [3, 0]]
+supply: 3.3V-5V
+i2c: ["0x3C", "0x3D"]
+props:
+  i2c: { type: enum, values: ["0x3C", "0x3D"] }
+  size: { type: enum, values: [0.91in, 0.96in, 1.3in] }
+driven: [SCL, SDA]

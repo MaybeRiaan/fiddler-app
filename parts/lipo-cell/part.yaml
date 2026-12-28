@@ -1,0 +1,12 @@
+id: lipo-cell
+name: LiPo cell (3.7V)
+category: power
+ref_prefix: BT
+description: Single-cell lithium polymer battery. Charge it only through a protected charger such as the TP4056
+pins: ["+", "-", NTC]
+optional_pins: [NTC]
+legs: ["+", "-"]
+footprint: [[0, 0], [1, 0]]
+props:
+  capacity: { type: string }
+  connector: { type: string }

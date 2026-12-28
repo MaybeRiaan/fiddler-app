@@ -1,0 +1,8 @@
+id: ldr
+name: Photoresistor (LDR)
+category: input
+ref_prefix: R
+description: Light-dependent resistor, usually in a divider with a fixed resistor
+pins: ["1", "2"]
+legs: ["1", "2"]
+footprint: [[0, 0], [2, 0]]

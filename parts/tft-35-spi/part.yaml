@@ -1,0 +1,16 @@
+id: tft-35-spi
+name: 3.5in TFT display (SPI)
+category: display
+ref_prefix: U
+description: 3.5in 320x480 TFT; use the 9-pin SPI header (the FPC sockets are 8080 parallel). Driver chip not printed on the board, likely ST7796S or ILI9488
+reference: inventory/photos/20261014_200614.jpg
+verified: false          # driver unknown; pin order read from the silkscreen
+pins: [GND, VCC, SCL, SDA, RST, DC, CS, BL, MISO]
+optional_pins: [MISO]
+legs: [GND, VCC, SCL, SDA, RST, DC, CS, BL, MISO]   # pin 1 = GND; MISO is the pad marked SDA-O
+footprint: [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0], [8, 0]]
+aliases: { SCK: SCL, MOSI: SDA, SDA-O: MISO, LED: BL }
+props:
+  driver: { type: enum, values: [st7796s, ili9488, unknown] }
+supply: 3.3V-5V
+driven: [SCL, SDA, RST, DC, CS]

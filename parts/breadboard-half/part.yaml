@@ -1,0 +1,5 @@
+id: breadboard-half
+name: Half breadboard (400 points)
+category: breadboard
+description: 30 columns, rows a-j, two power rails per side
+breadboard: { columns: 30 }

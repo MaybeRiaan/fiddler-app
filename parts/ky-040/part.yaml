@@ -1,0 +1,12 @@
+id: ky-040
+name: KY-040 rotary encoder module
+category: input
+ref_prefix: SW
+description: Quadrature encoder with push switch; CLK and DT are the A and B outputs, SW pulls to GND when pressed
+reference: inventory/photos/20261014_201146.jpg
+pins: [GND, VCC, SW, DT, CLK]
+optional_pins: [SW]
+legs: [GND, VCC, SW, DT, CLK]
+footprint: [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0]]
+aliases: { "+": VCC, A: CLK, B: DT }
+supply: 3.3V-5V

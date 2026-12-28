@@ -1,0 +1,9 @@
+id: slide-switch
+name: Slide switch
+category: input
+ref_prefix: SW
+description: SPDT slide switch; COM connects to A or B
+pins: [A, COM, B]
+optional_pins: [A, B]
+legs: [A, COM, B]
+footprint: [[0, 0], [1, 0], [2, 0]]

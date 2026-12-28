@@ -1,0 +1,10 @@
+# Test fixture: a small real-style inventory for the BOM matcher (no placeholders except one).
+- { part: esp32-s3-devkitc-1, qty: 1, bin: A1 }
+- { kit: resistor-e12, range: 10R-1M, qty: "~20", bin: B1 }
+- { part: potentiometer, value: 10k, qty: 2, bin: B2 }
+- { part: led, color: [red, green, yellow], size: 5mm, qty: some, bin: C1 }
+- { part: led, color: warm-white, size: 3mm, qty: 1, bin: C1, note: untested }
+- { part: pushbutton, qty: "~10", bin: C2 }
+- { part: breadboard-full, qty: 1, bin: F2 }
+- { part: jumper, type: [male-male], qty: "~6", bin: F3 }
+- { part: esp32-s3-devkitc-1, qty: 5, bin: A9, placeholder: true }

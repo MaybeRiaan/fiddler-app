@@ -1,0 +1,10 @@
+id: lm2596
+name: LM2596 buck converter module
+category: power
+ref_prefix: U
+description: Adjustable step-down, 4.5-40V in, 1.25-35V out, ~2A. Set the output with the trimmer before connecting a load. Solder pads, not a header, so it sits beside the board
+reference: inventory/photos/20261014_201849.jpg
+pins: [IN+, IN-, OUT+, OUT-]
+legs: [IN+, IN-, OUT+, OUT-]
+footprint: [[0, 0], [1, 0], [2, 0], [3, 0]]   # simplified: the real pads are at the four corners
+aliases: { VIN: IN+, VOUT: OUT+ }

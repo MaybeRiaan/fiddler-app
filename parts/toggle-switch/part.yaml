@@ -1,0 +1,9 @@
+id: toggle-switch
+name: Toggle switch (SPST, panel mount)
+category: input
+ref_prefix: SW
+description: ON-OFF bat-handle toggle with screw terminals (E-TEN 1021, 15A 250VAC). Wire it; it does not plug into a breadboard
+reference: inventory/photos/20261014_200206.jpg
+pins: ["1", "2"]
+legs: ["1", "2"]
+footprint: [[0, 0], [3, 0]]

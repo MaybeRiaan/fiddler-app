@@ -1,0 +1,144 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/MaybeRiaan/fiddler/schema/build.schema.json",
+  "title": "build.yaml",
+  "description": "One project's parts, nets and physical layout.",
+  "type": "object",
+  "required": ["spec", "project", "board", "nets"],
+  "additionalProperties": false,
+  "properties": {
+    "spec": { "const": 1, "description": "Spec format version." },
+    "project": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "description": { "type": "string" },
+    "board": {
+      "type": "object",
+      "required": ["ref", "part"],
+      "additionalProperties": false,
+      "properties": {
+        "ref": { "$ref": "#/definitions/ref" },
+        "part": { "$ref": "#/definitions/partId" }
+      }
+    },
+    "parts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["ref", "part"],
+        "properties": {
+          "ref": { "$ref": "#/definitions/ref" },
+          "part": { "$ref": "#/definitions/partId" },
+          "accept": {
+            "description": "What the BOM matcher may use instead: a value range like 150R-470R, or a list of alternative part ids.",
+            "oneOf": [
+              { "type": "string" },
+              { "type": "array", "items": { "$ref": "#/definitions/partId" }, "minItems": 1 }
+            ]
+          },
+          "note": { "type": "string" }
+        },
+        "additionalProperties": { "type": ["string", "number", "boolean"] }
+      }
+    },
+    "nets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "pins"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "pattern": "^[A-Z0-9][A-Z0-9_]*$" },
+          "pins": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^[A-Z]+[0-9]+\\.[A-Za-z0-9_+-]+$" },
+            "minItems": 1
+          },
+          "pull": { "enum": ["internal-up", "internal-down"] },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One section per build mode. Edited by the designer; Claude only changes entries for parts that changed.",
+      "properties": {
+        "breadboard": {
+          "type": "object",
+          "required": ["board"],
+          "additionalProperties": false,
+          "properties": {
+            "board": { "enum": ["full", "half"] },
+            "place": {
+              "type": "object",
+              "propertyNames": { "$ref": "#/definitions/ref" },
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "off": {
+                    "description": "Beside the breadboard instead of in it: where the part's first pin (a board's pin 1) sits, as [x, y] in 0.1\" steps from hole a1 (x right, y down). Wire to its pins with REF.PIN ends.",
+                    "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2
+                  },
+                  "at": {
+                    "description": "One hole (the part's first leg, or a board's pin 1) or one hole per leg, in leg order.",
+                    "oneOf": [
+                      { "$ref": "#/definitions/hole" },
+                      { "type": "array", "items": { "$ref": "#/definitions/hole" }, "minItems": 2 }
+                    ]
+                  },
+                  "rotate": { "enum": [0, 90, 180, 270] }
+                }
+              }
+            },
+            "wires": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["from", "to"],
+                "additionalProperties": false,
+                "properties": {
+                  "from": { "$ref": "#/definitions/wireEnd" },
+                  "to": { "$ref": "#/definitions/wireEnd" },
+                  "color": { "$ref": "#/definitions/wireColor" }
+                }
+              }
+            }
+          }
+        },
+        "perfboard": {
+          "type": "object",
+          "description": "Final-build layout (perfboard or stripboard). Reserved; not checked yet."
+        }
+      }
+    },
+    "sourcing": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/definitions/ref" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "supplier": { "type": "string" },
+          "sku": { "type": "string" },
+          "price": { "type": "number", "minimum": 0 },
+          "url": { "type": "string" }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "ref": { "type": "string", "pattern": "^[A-Z]+[0-9]+$" },
+    "partId": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "hole": {
+      "type": "string",
+      "description": "Terminal hole like e12 (row a-j, column number), or a rail like top+, bottom- or top-@12.",
+      "pattern": "^([a-j][0-9]{1,2}|(top|bottom)[+-](@[0-9]{1,2})?)$"
+    },
+    "wireEnd": {
+      "type": "string",
+      "description": "A hole (e12, top+, bottom-@12) or a part's pin (U1.GPIO4) for a jumper clipped straight onto a header pin.",
+      "pattern": "^([a-j][0-9]{1,2}|(top|bottom)[+-](@[0-9]{1,2})?|[A-Z]+[0-9]+\\.[A-Za-z0-9_+-]+)$"
+    },
+    "wireColor": { "enum": ["red", "black", "blue", "green", "yellow", "orange", "white", "purple", "grey", "brown"] }
+  }
+}

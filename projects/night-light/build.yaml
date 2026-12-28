@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=../../schema/build.schema.json
+spec: 1
+project: night-light
+description: Warm LED dimmed by a pot, toggled by a button.
+board: { ref: U1, part: esp32-s3-devkitc-1 }
+
+parts:
+  - { ref: R1, part: resistor, value: 220R, accept: 150R-470R }   # LED current limit
+  - { ref: D1, part: led, color: warm-white, size: 5mm }
+  - { ref: SW1, part: pushbutton }
+  - { ref: RV1, part: potentiometer, value: 10k }
+
+nets:
+  - { name: LED_DRIVE, pins: [U1.GPIO4, R1.1] }
+  - { name: LED_A,     pins: [R1.2, D1.A] }
+  - { name: BTN,       pins: [U1.GPIO5, SW1.1], pull: internal-up }
+  - { name: DIM,       pins: [U1.GPIO6, RV1.W] }      # GPIO6 is on ADC1, which works alongside Wi-Fi
+  - { name: 3V3,       pins: [U1.3V3, RV1.1] }
+  - { name: GND,       pins: [U1.GND, D1.K, SW1.2, RV1.3] }
+
+layout:               # proposed by Claude, edited by the designer
+  breadboard:
+    board: full
+    # The S3 board's pin rows are 1" apart: J1 sits in row i, J3 in row a, so only
+    # row j is free beside J1 and every connection below comes off a J1 pin.
+    place:
+      U1:  { at: j2 }
+      R1:  { at: [g30, g34] }
+      D1:  { at: [h34, h35] }
+      SW1: { at: f44, rotate: 180 }
+      RV1: { at: g48 }
+    wires:
+      - { from: i5, to: f30, color: yellow }       # GPIO4 -> R1
+      - { from: j35, to: bottom-@35, color: black }  # D1 cathode
+      - { from: i6, to: j44, color: green }        # GPIO5 -> SW1
+      - { from: j42, to: bottom-@42, color: black }  # SW1 -> GND
+      - { from: i7, to: j49, color: blue }         # GPIO6 -> pot wiper
+      - { from: i2, to: bottom+@48, color: red }    # 3V3 rail
+      - { from: j50, to: bottom-@50, color: black }
+      - { from: i23, to: bottom-@22, color: black }  # board GND -> GND rail
+      - { from: j48, to: bottom+@47, color: black }

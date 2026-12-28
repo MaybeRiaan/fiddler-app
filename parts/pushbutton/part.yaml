@@ -1,0 +1,12 @@
+id: pushbutton
+name: Push button
+category: input
+ref_prefix: SW
+description: 6 mm tactile switch, placed across the centre gap
+pins: ["1", "2"]
+# Legs 6.5 mm apart are joined inside the switch; placed across the centre gap, each
+# column is one pin and pressing joins the two columns.
+legs: ["1", "2", "1", "2"]                  # top-left, top-right, bottom-left, bottom-right
+footprint: [[0, 0], [2, 0], [0, 3], [2, 3]]  # straddles the gap: e/f rows, two columns apart
+props:
+  size: { type: enum, values: [6mm, 12mm] }

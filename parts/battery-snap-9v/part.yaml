@@ -1,0 +1,9 @@
+id: battery-snap-9v
+name: 9V battery snap
+category: power
+ref_prefix: BT
+description: PP3 snap with red and black leads
+reference: inventory/photos/20261014_201712.jpg
+pins: ["+", "-"]
+legs: ["+", "-"]
+footprint: [[0, 0], [1, 0]]

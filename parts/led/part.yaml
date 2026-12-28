@@ -1,0 +1,12 @@
+id: led
+name: LED
+category: output
+ref_prefix: D
+description: Single-colour through-hole LED
+pins: [A, K]             # anode (long leg), cathode (flat side)
+legs: [A, K]
+props:
+  color: { type: enum, values: [red, green, blue, yellow, orange, white, warm-white, uv, ir], required: true }
+  size: { type: enum, values: [3mm, 5mm] }
+footprint: [[0, 0], [1, 0]]
+driven: [A, K]        # pins the board must drive (output or open-drain), not just read

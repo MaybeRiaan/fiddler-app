@@ -1,0 +1,11 @@
+id: capacitor-electrolytic
+name: Electrolytic capacitor
+category: passive
+ref_prefix: C
+description: Polarised electrolytic capacitor; the stripe marks the negative leg
+pins: ["+", "-"]
+legs: ["+", "-"]
+footprint: [[0, 0], [2, 0]]
+props:
+  value: { type: capacitance, required: true }
+  rating: { type: string }        # voltage rating, e.g. 16V

@@ -1,0 +1,10 @@
+id: resistor
+name: Resistor
+category: passive
+ref_prefix: R
+description: Through-hole resistor, 1/4 W
+pins: ["1", "2"]
+legs: ["1", "2"]
+props:
+  value: { type: resistance, required: true }
+footprint: [[0, 0], [4, 0]]   # leg offsets in 0.1" steps when placed by one anchor hole

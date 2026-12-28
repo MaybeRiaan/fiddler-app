@@ -1,0 +1,11 @@
+id: hc-sr501
+name: HC-SR501 PIR motion sensor
+category: sensor
+ref_prefix: U
+description: Passive infrared motion sensor; 5V supply, 3.3V high on OUT, so it reads straight into an ESP32
+reference: inventory/photos/20261014_202049.jpg
+verified: false          # pin labels hidden under the lens in the photo
+pins: [VCC, OUT, GND]
+legs: [VCC, OUT, GND]
+footprint: [[0, 0], [1, 0], [2, 0]]
+supply: 5V

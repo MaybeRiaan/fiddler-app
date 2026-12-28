@@ -1,0 +1,12 @@
+id: dht11
+name: DHT11 temperature and humidity module
+category: sensor
+ref_prefix: U
+description: 3-pin blue DHT11 module (KY-015 style) with the DATA pull-up on board; "-" on the left, S on the right
+reference: inventory/photos/20261014_202139.jpg
+pins: [GND, VCC, DATA]
+legs: [GND, VCC, DATA]
+footprint: [[0, 0], [1, 0], [2, 0]]
+aliases: { S: DATA, "-": GND, "+": VCC }
+supply: 3.3V-5V
+driven: [DATA]        # pins the board must drive (output or open-drain), not just read

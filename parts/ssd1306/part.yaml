@@ -1,0 +1,14 @@
+id: ssd1306
+name: SSD1306 OLED display (I2C)
+category: display
+ref_prefix: U
+description: 128x64 or 128x32 I2C OLED module; some boards swap GND and VCC, so check the silkscreen
+pins: [GND, VCC, SCL, SDA]
+legs: [GND, VCC, SCL, SDA]
+footprint: [[0, 0], [1, 0], [2, 0], [3, 0]]
+supply: 3.3V-5V
+i2c: ["0x3C", "0x3D"]
+props:
+  i2c: { type: enum, values: ["0x3C", "0x3D"] }
+  size: { type: enum, values: [0.91in, 0.96in, 1.3in] }
+driven: [SCL, SDA]        # pins the board must drive (output or open-drain), not just read

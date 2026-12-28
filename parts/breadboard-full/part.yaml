@@ -1,0 +1,5 @@
+id: breadboard-full
+name: Full breadboard (830 points)
+category: breadboard
+description: 63 columns, rows a-j, two power rails per side
+breadboard: { columns: 63 }

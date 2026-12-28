@@ -1,0 +1,9 @@
+id: battery-holder-18650
+name: 18650 battery holder (1 cell)
+category: power
+ref_prefix: BT
+description: Single 18650 holder with red and black flying leads
+reference: inventory/photos/20261014_200250.jpg
+pins: ["+", "-"]
+legs: ["+", "-"]
+footprint: [[0, 0], [1, 0]]

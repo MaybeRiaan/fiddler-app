@@ -1,0 +1,22 @@
+# Tests, types and the leak scan on every push. The scan runs after the push, so
+# it is an alarm; the pre-commit hook is what stops a leak on your own machine.
+name: checks
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: node scripts/check-secrets.js
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck

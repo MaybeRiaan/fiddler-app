@@ -1,0 +1,10 @@
+id: usb-c-socket
+name: USB-C panel socket (power only)
+category: power
+ref_prefix: J
+description: Panel-mount USB-C receptacle wired for 5V power only (red VBUS, black GND); no data, no CC resistors visible, so PD chargers may not supply it
+reference: inventory/photos/20261014_200318.jpg
+pins: [VBUS, GND]
+legs: [VBUS, GND]
+footprint: [[0, 0], [1, 0]]
+aliases: { 5V: VBUS, "+": VBUS, "-": GND }

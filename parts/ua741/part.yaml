@@ -1,0 +1,12 @@
+id: ua741
+name: uA741 op-amp (DIP-8)
+category: semiconductor
+ref_prefix: U
+description: Classic single op-amp. Needs about 10V or more between V+ and V-, and its output does not reach either rail, so it is a poor fit for 3.3V logic
+reference: inventory/photos/20261014_203620.jpg
+package: dip
+pins: [NULL1, IN-, IN+, V-, NULL2, OUT, V+, NC]
+optional_pins: [NULL1, NULL2, NC]
+legs: [NULL1, IN-, IN+, V-, NULL2, OUT, V+, NC]   # pin 1 to 8, counter-clockwise from the notch
+# Straddles the centre gap: pin 1 in row f, pins 5-8 in row e above it.
+footprint: [[0, 0], [1, 0], [2, 0], [3, 0], [3, -3], [2, -3], [1, -3], [0, -3]]

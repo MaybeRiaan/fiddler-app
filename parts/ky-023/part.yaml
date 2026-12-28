@@ -1,0 +1,12 @@
+id: ky-023
+name: Analog joystick module
+category: input
+ref_prefix: U
+description: Two pots (VRX, VRY) and a push switch. Power it from 3V3 on an ESP32 so the outputs stay inside the ADC range
+reference: inventory/photos/20261014_201554.jpg
+pins: [GND, VCC, VRX, VRY, SW]
+optional_pins: [SW]
+legs: [GND, VCC, VRX, VRY, SW]
+footprint: [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0]]
+aliases: { "+5V": VCC, VRx: VRX, VRy: VRY }
+supply: 3.3V-5V

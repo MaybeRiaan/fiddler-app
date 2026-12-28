@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../schema/build.schema.json
+spec: 1
+project: rf-desklight-control
+description: "Send messages to LED desk"
+board: { ref: U1, part: esp32-doit-devkit-v1 }
+
+parts: []
+
+nets: []
+
+layout:
+  breadboard:
+    board: full
+    place:
+      U1: { at: i2 }
+    wires: []

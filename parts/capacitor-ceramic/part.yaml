@@ -1,0 +1,10 @@
+id: capacitor-ceramic
+name: Ceramic capacitor
+category: passive
+ref_prefix: C
+description: Ceramic disc or MLCC capacitor, not polarised
+pins: ["1", "2"]
+legs: ["1", "2"]
+footprint: [[0, 0], [2, 0]]
+props:
+  value: { type: capacitance, required: true }

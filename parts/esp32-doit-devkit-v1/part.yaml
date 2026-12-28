@@ -1,0 +1,19 @@
+id: esp32-doit-devkit-v1
+name: DOIT ESP32 DevKit V1 (30-pin)
+category: board
+ref_prefix: U
+description: DOIT-style classic ESP32 dev board, 30 pins
+verified: true           # header order matches the silkscreen on the board in the inventory (2026-10-14)
+reference: inventory/photos/20261014_200907.jpg
+header_spacing: 9       # 0.1" steps between the two pin rows (unverified)
+headers:
+  left:  [EN, GPIO36, GPIO39, GPIO34, GPIO35, GPIO32, GPIO33, GPIO25, GPIO26, GPIO27,
+          GPIO14, GPIO12, GPIO13, GND, VIN]
+  right: [GPIO23, GPIO22, GPIO1, GPIO3, GPIO21, GPIO19, GPIO18, GPIO5, GPIO17, GPIO16,
+          GPIO4, GPIO2, GPIO15, GND, 3V3]
+aliases: { TX: GPIO1, RX: GPIO3, TX0: GPIO1, RX0: GPIO3, TX2: GPIO17, RX2: GPIO16, VP: GPIO36, VN: GPIO39, 5V: VIN }
+power: { 3V3: out-3v3, VIN: in-out-5v, GND: gnd }
+gpio:
+  strapping: [0, 2, 5, 12, 15]
+  flash: [6, 7, 8, 9, 10, 11]
+  input_only: [34, 35, 36, 39]

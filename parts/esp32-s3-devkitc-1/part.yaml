@@ -1,0 +1,22 @@
+id: esp32-s3-devkitc-1
+name: ESP32-S3-DevKitC-1
+category: board
+ref_prefix: U
+description: Espressif ESP32-S3-DevKitC-1 dev board, 44 pins
+verified: true           # header order matches the silkscreen on both boards in the inventory (2026-10-14)
+reference: inventory/photos/20261014_200818.jpg
+# Pins listed in header order, pin 1 nearest the antenna. Repeated names (GND, 3V3)
+# are the same node on the board.
+header_spacing: 10       # 0.1" steps between the two pin rows (unverified)
+headers:
+  J1: [3V3, 3V3, RST, GPIO4, GPIO5, GPIO6, GPIO7, GPIO15, GPIO16, GPIO17, GPIO18,
+       GPIO8, GPIO3, GPIO46, GPIO9, GPIO10, GPIO11, GPIO12, GPIO13, GPIO14, 5V, GND]
+  J3: [GND, GPIO43, GPIO44, GPIO1, GPIO2, GPIO42, GPIO41, GPIO40, GPIO39, GPIO38, GPIO37,
+       GPIO36, GPIO35, GPIO0, GPIO45, GPIO48, GPIO47, GPIO21, GPIO20, GPIO19, GND, GND]
+aliases: { TX: GPIO43, RX: GPIO44, EN: RST }
+power: { 3V3: out-3v3, 5V: in-out-5v, GND: gnd }
+gpio:                    # used by the design rules (E041-E043, W020)
+  strapping: [0, 3, 45, 46]
+  flash: [26, 27, 28, 29, 30, 31, 32]
+  psram_octal: [33, 34, 35, 36, 37]
+  input_only: []

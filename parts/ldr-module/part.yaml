@@ -1,0 +1,10 @@
+id: ldr-module
+name: Light sensor module (LDR, digital)
+category: sensor
+ref_prefix: U
+description: HW-072 LDR with an LM393 comparator; DO switches at the level set by the trimmer. Digital out only (3 pins)
+reference: inventory/photos/20261014_202130.jpg
+pins: [VCC, GND, DO]
+legs: [VCC, GND, DO]
+footprint: [[0, 0], [1, 0], [2, 0]]
+supply: 3.3V-5V

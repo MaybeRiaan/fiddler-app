@@ -1,0 +1,11 @@
+id: diode
+name: Diode
+category: semiconductor
+ref_prefix: D
+description: Axial diode; the band marks the cathode (K). 1N4148 is a 100 mA small-signal diode
+reference: inventory/photos/20261014_203123.jpg
+pins: [A, K]
+legs: [A, K]
+footprint: [[0, 0], [4, 0]]
+props:
+  model: { type: string }

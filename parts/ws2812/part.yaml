@@ -1,0 +1,13 @@
+id: ws2812
+name: WS2812 addressable LED strip
+category: output
+ref_prefix: D
+description: 5 V strip; budget about 60 mA per LED at full white, and add a 330R in series with DIN
+pins: [5V, DIN, GND, DOUT]
+optional_pins: [DOUT]
+legs: [5V, DIN, GND, DOUT]
+footprint: [[0, 0], [1, 0], [2, 0], [3, 0]]
+supply: 5V
+props:
+  leds: { type: integer, required: true }
+driven: [DIN]        # pins the board must drive (output or open-drain), not just read

@@ -1,0 +1,15 @@
+id: relay-module-2ch
+name: 2-channel relay module
+category: module
+ref_prefix: K
+description: HL-52S style board, two 5V SRD-05VDC relays behind optocouplers. Leave the JD-VCC jumper on unless the relays get their own 5V
+reference: inventory/photos/20261014_201920.jpg
+pins: [GND, IN1, IN2, VCC, COM1, NO1, NC1, COM2, NO2, NC2]
+optional_pins: [IN2, COM1, NO1, NC1, COM2, NO2, NC2]
+legs: [GND, IN1, IN2, VCC]
+footprint: [[0, 0], [1, 0], [2, 0], [3, 0]]
+props:
+  trigger: { type: enum, values: [high, low], required: true }
+  voltage: { type: enum, values: [3.3V, 5V] }
+supply: 5V
+driven: [IN1, IN2]
