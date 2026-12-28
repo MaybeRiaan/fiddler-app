@@ -23,8 +23,8 @@ function NetChip({ net, focus, onHoverNet, onPickNet }: { net?: string } & Pick<
   return (
     <button
       class={`chip net${focus?.nets.has(net) ? ' on' : ''}${['GND', '3V3', '5V'].includes(net) ? ` power p-${net}` : ''}`}
-      onMouseEnter={() => onHoverNet(net)}
-      onMouseLeave={() => onHoverNet(null)}
+      onPointerEnter={(e) => { if (e.pointerType !== 'touch') onHoverNet(net); }}
+      onPointerLeave={() => onHoverNet(null)}
       onClick={() => onPickNet(net)}
     >
       {net}
@@ -395,8 +395,8 @@ export function NetsPanel({ model, focus, onHoverNet, onPickNet, onPickRef }: Pa
         <li
           key={net.name}
           class={focus?.nets.has(net.name) ? 'on' : ''}
-          onMouseEnter={() => onHoverNet(net.name)}
-          onMouseLeave={() => onHoverNet(null)}
+          onPointerEnter={(e) => { if (e.pointerType !== 'touch') onHoverNet(net.name); }}
+          onPointerLeave={() => onHoverNet(null)}
         >
           <button class="net-name mono" onClick={() => onPickNet(net.name)}>{net.name}</button>
           {net.pull ? <span class="flag info">{net.pull}</span> : null}

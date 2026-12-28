@@ -4,7 +4,8 @@
 //
 // Chrome and Edge get a writable folder through the File System Access API; other
 // browsers can still open the folder read-only through a directory <input>. The
-// desktop app (src-tauri/) reads and writes through its own commands (desktop.ts).
+// desktop app (src-tauri/) reads and writes through its own commands (desktop.ts), and
+// the web app reads and commits to the GitHub repo it is published from (github.ts).
 
 import { parse } from 'yaml';
 import { partDef, type Library } from '../src/parts.ts';
@@ -27,6 +28,10 @@ export interface Tree {
   file(path: string): Promise<File | null>;
   list(dir: string): Promise<Entry[]>;
   write(path: string, text: string): Promise<void>;
+  /** Looks for outside changes, for a tree that is not simply read afresh each time. */
+  refresh?(): Promise<void>;
+  /** An address a picture can load from, instead of reading every one up front. */
+  url?(path: string): string;
 }
 
 // ---- Trees ----
@@ -288,6 +293,7 @@ export class Workspace {
     this.photos = {};
     for (const e of await this.tree.list(PHOTO_DIR)) {
       if (e.kind !== 'file' || !PHOTO_EXT.test(e.name)) continue;
+      if (this.tree.url) { this.photos[e.name] = this.tree.url(`${PHOTO_DIR}/${e.name}`); continue; }
       const f = await this.tree.file(`${PHOTO_DIR}/${e.name}`);
       if (f) this.photos[e.name] = URL.createObjectURL(f);
     }
@@ -314,6 +320,7 @@ export class Workspace {
 
   /** Looks for changes made outside the app; true when the model needs rebuilding. */
   async poll(): Promise<boolean> {
+    await this.tree.refresh?.();
     this.polls++;
     let changed = false;
     if (this.project) {

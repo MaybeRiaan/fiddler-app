@@ -12,6 +12,7 @@ import type { InventoryOp } from '../src/inventory-edit.ts';
 import { useSource, type Result } from './source.ts';
 import { Welcome } from './welcome.tsx';
 import { Projects } from './projects.tsx';
+import { GitHubAccess } from './access.tsx';
 import './styles.css';
 
 declare global {
@@ -29,6 +30,12 @@ const CONN_TITLES: Record<string, string> = {
   offline: 'Lost the folder or proto view; reopen it',
 };
 
+const GITHUB_TITLES: Record<string, string> = {
+  live: 'Changes are committed to the GitHub repo a moment after you make them',
+  readonly: 'Sign in with a GitHub token to make changes',
+  offline: 'GitHub cannot be reached; changes are kept here until it can',
+};
+
 function fromHash(): Pinned {
   const m = /^#(net|ref|wire)=(.+)$/.exec(location.hash);
   return m ? { kind: m[1] as 'net' | 'ref' | 'wire', id: decodeURIComponent(m[2]) } : null;
@@ -41,13 +48,17 @@ function wireNets(d: Derived, index: number): Set<string> {
   return new Set([...d.netRoots].filter(([, roots]) => root && roots.has(root)).map(([net]) => net));
 }
 
+/** Fingers rather than a mouse: the hints say so. */
+const TOUCH = matchMedia('(pointer: coarse)').matches;
+
 const storedEdit = () => {
   try { return localStorage.getItem('proto-edit') !== 'off'; } catch { return true; }
 };
 
 function App() {
   const source = useSource();
-  const { model, setModel, conn, error, actions, folder } = source;
+  const { model, setModel, conn, error, actions, folder, github, notice } = source;
+  const [access, setAccess] = useState(false);
   const [pinned, setPinned] = useState<Pinned>(fromHash);
   const [tab, setTab] = useState<Tab>(() => (pinned?.kind === 'ref' || pinned?.kind === 'wire' ? 'part' : 'pins'));
   const [hoverRef, setHoverRef] = useState<string | null>(null);
@@ -96,9 +107,11 @@ function App() {
 
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(null), 3500);
+    const t = setTimeout(() => setToast(null), Math.max(3500, toast.length * 70));
     return () => clearTimeout(t);
   }, [toast]);
+
+  useEffect(() => { if (notice) setToast(notice.text); }, [notice]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => keyRef.current(e);
@@ -235,13 +248,16 @@ function App() {
     onPickRef: pickRef,
   };
   const hint = placing
-    ? `Click a hole, or a spot beside the board, to drop ${placing} (its first pin goes there). Esc cancels.`
+    ? `${TOUCH ? 'Tap' : 'Click'} a hole, or a spot beside the board, to drop ${placing} (its first pin goes there).${TOUCH ? '' : ' Esc cancels.'}`
+    : TOUCH
+      ? editable ? 'Tap a part, then drag it · hold a hole, then drag for a wire · pinch to zoom' : 'Tap a part to inspect it · drag to look around · pinch to zoom'
     : editable
       ? 'Drag parts, on or off the board · drag from a hole or pin for a wire · scroll to pan, Ctrl+scroll to zoom'
       : 'Click a part to inspect it · scroll to pan, Ctrl+scroll to zoom · Shift+1 shows everything';
 
   return (
     <div class="app">
+      {access && github ? <GitHubAccess github={github} onClose={() => setAccess(false)} /> : null}
       <header class="top">
         <div class="title">
           <h1>
@@ -265,10 +281,14 @@ function App() {
             {errors ? `${errors} error${errors > 1 ? 's' : ''}` : 'check passes'}
             {warnings ? ` · ${warnings} warning${warnings > 1 ? 's' : ''}` : ''}
           </button> : null}
-          <span class={`conn ${conn}`} title={CONN_TITLES[conn]}>
-            <span class="dot" />{conn === 'readonly' ? 'read-only' : conn}
+          <span class={`conn ${conn}${github?.unsaved ? ' unsaved' : ''}`} title={github ? GITHUB_TITLES[conn] : CONN_TITLES[conn]}>
+            <span class="dot" />{conn === 'readonly' ? 'read-only' : github && conn === 'live' ? (github.unsaved ? 'saving…' : 'saved') : github?.unsaved ? 'offline · unsaved' : conn}
           </span>
-          {folder ? (
+          {github ? (
+            github.signedIn
+              ? <button class="folder-chip mono" onClick={() => setAccess(true)} title="GitHub access">{github.repo}</button>
+              : <button class="btn" onClick={() => setAccess(true)}>Sign in to edit</button>
+          ) : folder ? (
             <button class="folder-chip mono" onClick={folder.change} title="Open another Fiddler folder">{folder.name}</button>
           ) : page === 'design' ? <span class="file mono muted" title={model.file}>{model.file}</span> : null}
         </div>
@@ -353,7 +373,7 @@ function App() {
           ) : null}
 
           {d.hasLayout && d.wires.length ? (
-            <div class="filterbar" role="group" aria-label="Show wires" onMouseLeave={() => setPeekKind(null)}>
+            <div class="filterbar" role="group" aria-label="Show wires" onPointerLeave={() => setPeekKind(null)}>
               <span class="filter-label">Wires</span>
               {WIRE_KINDS.filter((k) => kindCount(k.id)).map((k) => (
                 <button
@@ -361,7 +381,7 @@ function App() {
                   class={`fchip k-${k.id}${hiddenKinds.has(k.id) ? '' : ' on'}`}
                   aria-pressed={!hiddenKinds.has(k.id)}
                   title={`${k.title}. Click to hide or show; Alt-click to show only these.`}
-                  onMouseEnter={() => setPeekKind(k.id)}
+                  onPointerEnter={(e) => { if (e.pointerType !== 'touch') setPeekKind(k.id); }}
                   onClick={(e) => toggleKind(k.id, e.altKey)}
                 >
                   <span class="kdot" />{k.label}<span class="kcount">{kindCount(k.id)}</span>

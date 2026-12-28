@@ -2,7 +2,19 @@ import type { FolderGate } from './source.ts';
 
 /** Shown until the Fiddler folder is open: the app reads and saves everything there. */
 export function Welcome({ gate }: { gate: FolderGate }) {
-  if (gate.restoring) return <div class="welcome" />;
+  if (gate.restoring) return <div class="welcome">{gate.repo ? <p class="muted">Loading from GitHub…</p> : null}</div>;
+  if (gate.repo) {
+    return (
+      <div class="welcome">
+        <div class="welcome-card">
+          <h1>Fiddler</h1>
+          <p class="muted">Could not open <span class="mono">{gate.repo}</span> on GitHub.</p>
+          {gate.error ? <p class="welcome-error">{gate.error}</p> : null}
+          <div class="welcome-actions"><button class="btn primary" onClick={gate.reopen} disabled={gate.busy}>Try again</button></div>
+        </div>
+      </div>
+    );
+  }
   return (
     <div class="welcome">
       <div class="welcome-card">

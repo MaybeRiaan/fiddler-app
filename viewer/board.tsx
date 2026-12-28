@@ -73,7 +73,13 @@ type Drag =
   | { kind: 'new'; from: string; point: Point; moved: boolean };
 
 /** A pan in progress, kept outside Preact state so panning never re-renders the board. */
-interface Pan { x: number; y: number; vx: number; vy: number; moved: boolean; click?: () => void }
+interface Pan { x: number; y: number; vx: number; vy: number; moved: boolean; slop: number; click?: () => void }
+
+/** Two fingers on the canvas: where they started, and the view then. */
+interface Pinch { cx: number; cy: number; gap: number; view: View }
+
+/** Holding a finger this long on a free hole or pin starts a wire; dragging sooner pans. */
+const HOLD_MS = 320;
 
 /** The `place` fields an edit writes for a spot. */
 const placeOp = (ref: string, spot: Spot): EditOp => ({ op: 'place', ref, at: spot.at, off: spot.off, rotate: spot.rotate });
@@ -89,6 +95,9 @@ export function Breadboard(props: Props) {
   const planeRef = useRef<SVGGElement>(null);
   const view = useRef<View>({ x: 0, y: 0, z: 1 });
   const pan = useRef<Pan | null>(null);
+  const fingers = useRef(new Map<number, Point>());
+  const pinch = useRef<Pinch | null>(null);
+  const hold = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const space = useRef(false);
   const anim = useRef(0);
   const edgeRaf = useRef(0);
@@ -216,7 +225,7 @@ export function Breadboard(props: Props) {
     return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); };
   }, []);
 
-  useEffect(() => () => { cancelAnimationFrame(anim.current); cancelAnimationFrame(edgeRaf.current); }, []);
+  useEffect(() => () => { cancelAnimationFrame(anim.current); cancelAnimationFrame(edgeRaf.current); clearTimeout(hold.current); }, []);
 
   // ---- picking and snapping ----
   const toWorld = (cx: number, cy: number): Point => {
@@ -317,10 +326,70 @@ export function Breadboard(props: Props) {
   const startPan = (e: PointerEvent, click?: () => void) => {
     e.preventDefault();
     capture(e);
-    pan.current = { x: e.clientX, y: e.clientY, vx: view.current.x, vy: view.current.y, moved: false, click };
+    pan.current = { x: e.clientX, y: e.clientY, vx: view.current.x, vy: view.current.y, moved: false, slop: e.pointerType === 'touch' ? 9 : 4, click };
     svgRef.current?.classList.add('panning');
   };
   const startWire = (from: string, p: Point) => setDrag({ kind: 'new', from, point: p, moved: false });
+  /** A finger pans by default, since it can hardly miss the holes; held still on a free one, it draws a wire. */
+  const panOrWire = (e: PointerEvent, end: string | undefined, p: Point, click: () => void) => {
+    startPan(e, click);
+    clearTimeout(hold.current);
+    if (!end || !editable || placing || takenHoles(placements, d.wires).has(end)) return;
+    hold.current = setTimeout(() => {
+      if (!pan.current || pan.current.moved) return;
+      pan.current = null;
+      svgRef.current?.classList.remove('panning');
+      startWire(end, p);
+    }, HOLD_MS);
+  };
+
+  // ---- two fingers: pinch to zoom, move to pan ----
+  // Seen on the way down, before the parts and wires under the fingers.
+  const touchDown = (e: PointerEvent) => {
+    if (e.pointerType !== 'touch') return;
+    if (e.isPrimary) fingers.current.clear(); // a finger whose lift was never reported
+    fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (fingers.current.size < 2) return;
+    e.stopImmediatePropagation(); // the canvas's own handler included
+    e.preventDefault();
+    capture(e);
+    clearTimeout(hold.current);
+    cancelAnimationFrame(edgeRaf.current);
+    cancelAnimationFrame(anim.current);
+    pan.current = null;
+    svgRef.current?.classList.remove('panning');
+    setDrag(null); // whatever the first finger had begun is not carried out
+    if (fingers.current.size === 2) pinch.current = { ...spread(), view: { ...view.current } };
+  };
+  const spread = () => {
+    const [a, b] = [...fingers.current.values()];
+    return { cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2, gap: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)) };
+  };
+  const touchMove = (e: PointerEvent): boolean => {
+    if (!fingers.current.has(e.pointerId)) return false;
+    fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const from = pinch.current;
+    if (!from) return false;
+    const now = spread();
+    const { left, top } = size();
+    const z = clampZ(from.view.z * now.gap / from.gap);
+    const f = z / from.view.z;
+    // The spot that was between the fingers stays between them.
+    setView({ z, x: now.cx - left - (from.cx - left - from.view.x) * f, y: now.cy - top - (from.cy - top - from.view.y) * f });
+    return true;
+  };
+  const touchUp = (e: PointerEvent): boolean => {
+    clearTimeout(hold.current);
+    if (!fingers.current.delete(e.pointerId) || !pinch.current) return false;
+    const [rest] = [...fingers.current.values()];
+    if (fingers.current.size >= 2) pinch.current = { ...spread(), view: { ...view.current } };
+    else {
+      pinch.current = null;
+      // The finger still down carries on panning, and lifting it is not a tap.
+      if (rest) pan.current = { x: rest.x, y: rest.y, vx: view.current.x, vy: view.current.y, moved: true, slop: 0 };
+    }
+    return true;
+  };
 
   // Dragging something near the edge of the canvas slides the view along under it.
   const edgePan = () => {
@@ -344,10 +413,14 @@ export function Breadboard(props: Props) {
     if (e.button !== 0) return;
     const p = toWorld(e.clientX, e.clientY);
     if (editable && placing) {
-      const spot = placingDef && dropSpot(placing, placingDef, { x: Math.round(p.x), y: Math.round(p.y) }, cols, takenHoles(placements, d.wires));
-      if (spot) onEdit([placeOp(placing, spot)]).then((ok) => ok && onPlaced());
+      const drop = () => {
+        const spot = placingDef && dropSpot(placing, placingDef, { x: Math.round(p.x), y: Math.round(p.y) }, cols, takenHoles(placements, d.wires));
+        if (spot) onEdit([placeOp(placing, spot)]).then((ok) => ok && onPlaced());
+      };
+      if (e.pointerType === 'touch') startPan(e, drop); else drop();
       return;
     }
+    if (e.pointerType === 'touch') return panOrWire(e, nearestEnd(p, cols, placements, 0.6), p, onClear);
     const end = editable ? nearestEnd(p, cols, placements, 0.4) : undefined;
     if (end && !takenHoles(placements, d.wires).has(end)) { capture(e); startWire(end, p); return; }
     // Empty canvas: drag to look around, click to clear the selection.
@@ -373,9 +446,11 @@ export function Breadboard(props: Props) {
   };
 
   const onMove = (e: PointerEvent) => {
+    if (touchMove(e)) return;
     const pn = pan.current;
     if (pn) {
-      if (Math.abs(e.clientX - pn.x) + Math.abs(e.clientY - pn.y) > 4) pn.moved = true;
+      if (Math.abs(e.clientX - pn.x) + Math.abs(e.clientY - pn.y) > pn.slop) pn.moved = true;
+      else if (!pn.moved && e.pointerType === 'touch') return;
       setView({ ...view.current, x: pn.vx + e.clientX - pn.x, y: pn.vy + e.clientY - pn.y });
       return;
     }
@@ -384,7 +459,8 @@ export function Breadboard(props: Props) {
     if (drag) edgePan();
   };
 
-  const onUp = async () => {
+  const onUp = async (e: PointerEvent) => {
+    if (touchUp(e)) return;
     cancelAnimationFrame(edgeRaf.current);
     const pn = pan.current;
     if (pn) {
@@ -418,8 +494,13 @@ export function Breadboard(props: Props) {
     if (wantsPan(e) || e.button !== 0 || placing) return; // let the canvas pan or place
     e.stopPropagation();
     if (!editable) return startPan(e, () => onPickRef(ref));
-    capture(e);
     const p = toWorld(e.clientX, e.clientY);
+    // A finger moves a part only once it is selected, so looking around never shifts anything.
+    if (e.pointerType === 'touch' && selected !== ref) {
+      const pl = d.placements.get(ref);
+      return panOrWire(e, pl?.offBoard ? nearestPin(p, [pl], 0.6) : undefined, p, () => onPickRef(ref));
+    }
+    capture(e);
     // On a part beside the board, pressing on a pin starts a jumper; anywhere else moves the part.
     const pin = d.placements.get(ref)?.offBoard ? nearestPin(p, [d.placements.get(ref)!], 0.35) : undefined;
     if (pin && !takenHoles(placements, d.wires).has(pin)) startWire(pin, p);
@@ -434,6 +515,7 @@ export function Breadboard(props: Props) {
   const wireDown = (index: number) => (e: PointerEvent) => {
     if (wantsPan(e) || placing || e.button !== 0) return;
     e.stopPropagation();
+    if (e.pointerType === 'touch') return startPan(e, () => onPickWire(index));
     onPickWire(index);
   };
 
@@ -447,10 +529,11 @@ export function Breadboard(props: Props) {
     <svg
       ref={svgRef}
       class={`breadboard${editable ? ' editable' : ''}${placing ? ' placing' : ''}${hand ? ' hand' : ''}${drag ? ' dragging' : ''}`}
+      onPointerDownCapture={touchDown}
       onPointerDown={onDown}
       onPointerMove={onMove}
       onPointerUp={onUp}
-      onPointerCancel={onUp}
+      onPointerCancel={(e) => { if (!touchUp(e)) { pan.current = null; setDrag(null); svgRef.current?.classList.remove('panning'); } }}
       onPointerLeave={() => setHover(null)}
       onAuxClick={(e) => e.preventDefault()}
       role="img"
@@ -469,8 +552,8 @@ export function Breadboard(props: Props) {
               key={pl.ref}
               class={`part${pl.offBoard ? ' beside' : ''}${dim && !moving ? ' dim' : ''}${focus?.ref === pl.ref ? ' hovered' : ''}${selected === pl.ref ? ' selected' : ''}${moving ? ` moving${drop?.spot ? '' : ' invalid'}` : ''}`}
               transform={moving ? `translate(${dragging!.raw.x} ${dragging!.raw.y})` : undefined}
-              onMouseEnter={() => onHoverRef(pl.ref)}
-              onMouseLeave={() => onHoverRef(null)}
+              onPointerEnter={(e) => { if (e.pointerType !== 'touch') onHoverRef(pl.ref); }}
+              onPointerLeave={() => onHoverRef(null)}
               onPointerDown={partDown(pl.ref)}
               onDblClick={(e) => { e.stopPropagation(); focusRef(pl.ref); }}
             >

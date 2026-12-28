@@ -79,7 +79,7 @@ export function Projects({ folder, onOpen }: { folder: FolderInfo; onOpen: (name
             <p class="card-note">{boardName(p.board)}</p>
             <p class="card-id mono muted">
               {p.parts} part{p.parts === 1 ? '' : 's'} · {p.nets} net{p.nets === 1 ? '' : 's'}
-              {p.files ? ` · ${p.files} other file${p.files === 1 ? '' : 's'}` : ''} · {ago(p.modified)}
+              {p.files ? ` · ${p.files} other file${p.files === 1 ? '' : 's'}` : ''}{p.modified > 1 ? ` · ${ago(p.modified)}` : ''}
             </p>
           </button>
         ))}

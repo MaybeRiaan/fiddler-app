@@ -4,7 +4,9 @@ Plan ESP32 builds as a `build.yaml` spec (parts, nets, breadboard layout), check
 
 ## Use the app
 
-Open `App/fiddler.html` in Chrome or Edge, click **Open the Fiddler folder** and pick this folder. That's all: no server, no build. The browser asks for permission to edit the folder once, and again after a restart (one click on **Reopen**).
+Open `App/fiddler.html` in Chrome or Edge, click **Open the Fiddler folder** and pick this folder. That's all: no server, no build. The browser asks for permission to edit the folder once, and again after a restart (one click on **Reopen**). Brave has folder access switched off by default; use the web version below there.
+
+**On an iPad, or any browser:** open https://mayberiaan.github.io/fiddler-app/. It reads this repo, so anyone can look around; saving needs a GitHub token (tap **Sign in to edit**, which explains how to make one). Changes are committed here a few seconds after you make them. Tap a part to select it and drag to move it, hold a hole and drag to draw a wire, pinch to zoom.
 
 Or use the desktop app for Windows and Mac: installers come from the repo's Releases (built by `.github/workflows/desktop.yml`), or run it from source with `npm run desktop` (needs Rust from rustup.rs). It works the same, picks the folder once and reopens it by itself.
 

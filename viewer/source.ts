@@ -1,5 +1,6 @@
 // Where the app's model comes from, and where its edits go:
-//   folder   — the Fiddler folder opened in the browser (the normal case; see workspace.ts)
+//   folder   — the Fiddler folder opened in the browser (the normal case; see workspace.ts),
+//              or the GitHub repo the web app is published from (github.ts)
 //   server   — proto view, which serves this page over http and owns the files
 //   snapshot — an exported file with the model inside it; read-only
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -8,6 +9,7 @@ import type { EditOp } from '../src/edit.ts';
 import type { InventoryOp } from '../src/inventory-edit.ts';
 import { canWriteFolders, folderFromInput, forgetFolder, pickFolder, savedFolder, Workspace, type ProjectSummary, type SavedFolder } from './workspace.ts';
 import { isDesktop } from './desktop.ts';
+import { GitHubError, GitHubTree, hostedRepo, rememberToken, savedToken, tokenProblem } from './github.ts';
 
 export type Conn = 'live' | 'offline' | 'snapshot' | 'readonly';
 
@@ -33,6 +35,19 @@ export interface FolderGate {
   open: () => void;
   reopen: () => void;
   readOnly: (files: FileList) => void;
+  /** The repo being opened, in the web app: there is no folder to pick. */
+  repo?: string;
+}
+
+/** The web app's link to its repo. */
+export interface GitHubInfo {
+  repo: string;
+  signedIn: boolean;
+  /** Files changed here and not committed yet. */
+  unsaved: number;
+  /** Resolves to what is wrong with the token, or null once signed in. */
+  signIn: (token: string) => Promise<string | null>;
+  signOut: () => Promise<void>;
 }
 
 export interface FolderInfo {
@@ -57,6 +72,8 @@ export interface Source {
   /** Set while the folder still has to be chosen or re-allowed. */
   gate: FolderGate | null;
   folder: FolderInfo | null;
+  github: GitHubInfo | null;
+  notice: { text: string } | null;
 }
 
 const POLL_MS = 1500;
@@ -80,9 +97,12 @@ async function serverResult(url: string, body: unknown): Promise<Result> {
 
 export function useSource(): Source {
   const embedded = window.__MODEL__ ?? null;
+  const [repo] = useState(() => (embedded || isDesktop() ? null : hostedRepo()));
+  const hub = useRef<GitHubTree | null>(null);
+  const [notice, setNotice] = useState<{ text: string } | null>(null);
   const [model, setModel] = useState<ViewModel | null>(embedded);
   const [mode, setMode] = useState<'snapshot' | 'server' | 'folder' | 'probing'>(
-    embedded ? 'snapshot' : location.protocol.startsWith('http') && !isDesktop() ? 'probing' : 'folder',
+    embedded ? 'snapshot' : !repo && location.protocol.startsWith('http') && !isDesktop() ? 'probing' : 'folder',
   );
   const [conn, setConn] = useState<Conn>(embedded ? 'snapshot' : 'offline');
   const [error, setError] = useState<string | null>(null);
@@ -116,7 +136,7 @@ export function useSource(): Source {
 
   // Folder mode: reuse the folder from last time when the browser still allows it.
   useEffect(() => {
-    if (mode !== 'folder' || ws) return;
+    if (mode !== 'folder' || ws || repo) return;
     savedFolder().then(async (s) => {
       setSaved(s);
       if (s && await s.ready()) {
@@ -133,6 +153,34 @@ export function useSource(): Source {
     setConn(next.writable ? 'live' : 'readonly');
     setGateError(null);
   };
+
+  // The web app: open the repo, signed in when a token is remembered.
+  const openRepo = async () => {
+    await hub.current?.close();
+    const connect = async (token: string | null) => {
+      const tree = await GitHubTree.open(repo!, token);
+      tree.onChange = () => bump((n) => n + 1);
+      tree.onNotice = (text) => setNotice({ text });
+      hub.current = tree;
+      return Workspace.open(tree);
+    };
+    try { return await connect(savedToken()); } catch (e) {
+      if (!(e instanceof GitHubError && e.status === 401)) throw e;
+      setNotice({ text: 'Your GitHub token has expired or was revoked. Tap the repo name to sign in again.' });
+      return connect(null);
+    }
+  };
+  useEffect(() => {
+    if (repo) guarded(openRepo)().finally(() => setRestoring(false));
+  }, []);
+
+  // Leaving the page is the last chance to save straight away.
+  useEffect(() => {
+    if (!repo) return;
+    const leave = () => { if (document.visibilityState === 'hidden') hub.current?.flush(); };
+    document.addEventListener('visibilitychange', leave);
+    return () => document.removeEventListener('visibilitychange', leave);
+  }, []);
 
   const guarded = (run: () => Promise<Workspace>) => async () => {
     setBusy(true);
@@ -193,7 +241,8 @@ export function useSource(): Source {
     busy,
     error: gateError,
     open: guarded(pickFolder),
-    reopen: guarded(() => saved!.reopen()),
+    reopen: guarded(repo ? openRepo : () => saved!.reopen()),
+    repo: repo ? `${repo.owner}/${repo.name}` : undefined,
     readOnly: (files) => { guarded(() => folderFromInput(files))(); },
   } : null;
 
@@ -236,6 +285,24 @@ export function useSource(): Source {
     },
   } : null;
 
-  if (mode === 'probing' && !error) return { model: null, setModel, conn, error, actions, gate: null, folder: null };
-  return { model, setModel, conn, error, actions, gate, folder };
+  const github: GitHubInfo | null = repo && ws ? {
+    repo: `${repo.owner}/${repo.name}`,
+    signedIn: ws.writable,
+    unsaved: hub.current?.unsaved ?? 0,
+    signIn: async (token) => {
+      const problem = await tokenProblem(repo, token);
+      if (problem) return problem;
+      rememberToken(token);
+      try { await start(await openRepo()); return null; } catch (e: any) { return String(e?.message ?? e); }
+    },
+    signOut: async () => {
+      await hub.current?.flush();
+      if (hub.current?.unsaved) return;
+      rememberToken(null);
+      await guarded(openRepo)();
+    },
+  } : null;
+
+  if (mode === 'probing' && !error) return { model: null, setModel, conn, error, actions, gate: null, folder: null, github, notice };
+  return { model, setModel, conn, error, actions, gate, folder, github, notice };
 }
